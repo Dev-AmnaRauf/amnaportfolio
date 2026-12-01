@@ -302,58 +302,6 @@ function renderLogos() {
   fill($('#logoRow2'), LOGOS_2);
 }
 
-/* ---------- hero: two spinnable phones ---------- */
-function initDevices() {
-  const root = $('#devices');
-  if (!root) return;
-  const screens = $$('.dev-screen', root);
-  screens.forEach((s) => {
-    s.innerHTML = s.dataset.slides.split(',').map((img, i) =>
-      `<img src="${IMG + img}" alt="" draggable="false" decoding="async" class="${i === 0 ? 'on' : ''}">`).join('');
-  });
-  if (!reduceMotion) {
-    screens.forEach((s, si) => {
-      const imgs = $$('img', s);
-      let k = 0;
-      setTimeout(() => setInterval(() => {
-        if (document.hidden) return;
-        imgs[k].classList.remove('on');
-        k = (k + 1) % imgs.length;
-        imgs[k].classList.add('on');
-      }, 3000), si * 1500);
-    });
-  }
-
-  const bodies = $$('[data-ph]', root);
-  let ry = -20, rx = 0, vel = 0, dragging = false, lastX = 0, lastY = 0, visible = true;
-  const base = reduceMotion ? 0 : 0.22;
-  root.addEventListener('pointerdown', (e) => {
-    dragging = true; lastX = e.clientX; lastY = e.clientY; vel = 0;
-    root.setPointerCapture(e.pointerId); root.classList.add('is-drag');
-  });
-  root.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX, dy = e.clientY - lastY;
-    lastX = e.clientX; lastY = e.clientY;
-    vel = dx * 0.5; ry += vel;
-    rx = clamp(rx - dy * 0.25, -22, 22);
-  });
-  const end = () => { dragging = false; root.classList.remove('is-drag'); };
-  root.addEventListener('pointerup', end);
-  root.addEventListener('pointercancel', end);
-  new IntersectionObserver(([en]) => (visible = en.isIntersecting)).observe(root);
-
-  const tick = () => {
-    if (visible) {
-      if (!dragging) { vel *= 0.94; ry += base + vel; rx *= 0.95; }
-      bodies[0].style.transform = `rotateX(${(rx + 4).toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-      if (bodies[1]) bodies[1].style.transform = `rotateX(${(rx - 3).toFixed(2)}deg) rotateY(${(ry + 28).toFixed(2)}deg)`;
-    }
-    requestAnimationFrame(tick);
-  };
-  tick();
-}
-
 /* ---------- aurora canvas ---------- */
 function initAurora(id, interactive) {
   const cv = document.getElementById(id);
@@ -622,7 +570,7 @@ function initStatement() {
 function initScrollFX() {
   const nav = $('#nav'), bar = $('#progress'), menu = $('#mobileMenu');
   const statement = $('#statement'), pline = $('#processLine'), process = $('.process');
-  const marquee = $('#marqueeTrack'), heroCopy = $('.hero__copy'), heroVis = $('#heroVisual');
+  const marquee = $('#marqueeTrack'), heroCopy = $('.hero__copy');
   const giant = $('.footer-giant');
   let lastY = scrollY, mqX = 0, mqHalf = 0, vel = 0;
   const measure = () => { mqHalf = marquee.scrollWidth / 2; };
@@ -649,9 +597,6 @@ function initScrollFX() {
       const p = clamp(y / vh, 0, 1);
       heroCopy.style.transform = `translate3d(0,${p * -80}px,0)`;
       heroCopy.style.opacity = 1 - p * 0.9;
-      heroVis.style.transform = `translate3d(0,${p * 60}px,0) scale(${1 - p * 0.12})`;
-      heroVis.style.opacity = 1 - p * 0.8;
-      heroVis.style.setProperty('--sp', p.toFixed(3));
     }
 
     // statement word light-up
@@ -801,7 +746,6 @@ function boot() {
   splitText();
   renderProjects();
   renderLogos();
-  initDevices();
   initAurora('aurora', true);
   initAurora('aurora2', false);
   initFilters();

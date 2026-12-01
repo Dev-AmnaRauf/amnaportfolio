@@ -727,49 +727,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .carousel__floor { filter: none; }
 }
 
-/* ===== Hero: two spinnable phones ===== */
-.devices { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.devices.is-drag { cursor: grabbing; }
-.ph { position: absolute; width: 39%; }
-.ph--a { left: 8%; top: 50px; z-index: 2; animation: phIn 1.2s cubic-bezier(.2,.8,.2,1) 1.5s both; }
-.ph--b { right: 8%; top: 130px; z-index: 1; animation: phIn 1.2s cubic-bezier(.2,.8,.2,1) 1.7s both; }
-.ph__float { perspective: 1100px; animation: devFloat 6s ease-in-out infinite; }
-.ph--b .ph__float { animation-duration: 5s; animation-delay: -2.5s; }
-@keyframes devFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-@keyframes phIn { from { opacity: 0; translate: 0 80px; scale: .85; } to { opacity: 1; translate: 0 0; scale: 1; } }
-
-.ph__body { position: relative; aspect-ratio: 9 / 19.5; transform-style: preserve-3d; will-change: transform; }
-.ph__face { position: absolute; inset: 0; border-radius: 34px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.ph__front { padding: 6px; background: linear-gradient(145deg, #3a3a44, #0b0b0f); box-shadow: 0 40px 70px -24px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.14); }
-.ph__front::after { content: ''; position: absolute; top: 15px; left: 50%; width: 32%; height: 14px; margin-left: -16%; border-radius: 10px; background: #050506; z-index: 3; }
-.ph__front .dev-screen { height: 100%; border-radius: 28px; }
-.ph__back { transform: rotateY(180deg); overflow: hidden;
-  background: radial-gradient(120% 80% at 80% 0%, color-mix(in srgb, var(--accent-2, #8b7bff) 55%, transparent), transparent 60%),
-              radial-gradient(100% 70% at 0% 100%, color-mix(in srgb, var(--accent, #d7ff4f) 35%, transparent), transparent 60%), #121218;
-  box-shadow: 0 40px 70px -24px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.16); }
-.ph__cam { position: absolute; top: 14px; left: 14px; width: 38%; aspect-ratio: 1; border-radius: 26%; background: rgba(0,0,0,.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-.ph__cam i { position: absolute; width: 36%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #3b3b4a, #050507 60%); box-shadow: 0 0 0 2px rgba(255,255,255,.12); }
-.ph__cam i:nth-child(1) { top: 10%; left: 10%; } .ph__cam i:nth-child(2) { bottom: 10%; left: 10%; } .ph__cam i:nth-child(3) { top: 32%; right: 10%; }
-.ph__logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font: italic 400 clamp(3rem, 8vw, 5rem)/1 var(--serif, Georgia, serif); color: rgba(255,255,255,.9); }
-.ph__label { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font: 500 .7rem var(--mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); font-style: normal; }
-
-.dev-screen { position: relative; overflow: hidden; background: #0c0c10; }
-.dev-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity .8s ease; pointer-events: none; }
-.dev-screen img.on { opacity: 1; }
-.dev-screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.14) 0%, transparent 32%); pointer-events: none; z-index: 2; }
-
-@media (max-width: 1100px) { .ph { width: 36%; } }
-@media (max-width: 760px) {
-  .hero__visual { height: 450px; }
-  .ph { width: 40%; }
-  .ph--a { left: 4%; top: 40px; }
-  .ph--b { right: 4%; top: 95px; }
-  .ph__face { border-radius: 24px; }
-  .ph__front { padding: 4px; }
-  .ph__front .dev-screen { border-radius: 20px; }
-  .ph__front::after { top: 10px; height: 9px; }
-  .ph__cam { top: 10px; left: 10px; }
-  .ph__label { font-size: .55rem; bottom: 14px; }
-}
-html.preview .ph { animation-delay: 0s; }
-@media (prefers-reduced-motion: reduce) { .ph, .ph__float { animation: none !important; } }
+/* ===== Hero: text only ===== */
+.hero__inner { grid-template-columns: 1fr; }
+.hero__copy { max-width: 980px; }
