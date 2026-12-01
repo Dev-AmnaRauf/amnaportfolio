@@ -168,6 +168,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const isMobile = window.matchMedia('(max-width: 900px), (hover: none)').matches;
 const isPreview = /[?&]preview\b/.test(location.search);
 let lenis = null;
 
@@ -319,7 +320,14 @@ function initCarousel() {
       <div class="c-face c-front"><img src="${IMG + img}" alt="" draggable="false"></div>
       <div class="c-face c-back"><span>${esc(name)}</span></div>
     </div>`).join('');
-  const fronts = $$('.c-front', ring);
+  if (isMobile) {
+    // Mobile: simple 2D loop (stable, no 3D layering bugs, light on GPU)
+    box.classList.add('is-flat');
+    const items = CAROUSEL.map(([img]) => `<div class="c-flat-item"><img src="${IMG + img}" alt="" draggable="false" decoding="async"></div>`).join('');
+    ring.innerHTML = `<div class="c-flat-track">${items}${items}</div>`;
+    return;
+  }
+  const fronts = $('.c-front', ring);
   const baseTilt = () => (innerWidth <= 760 ? 'scale(.72) ' : '');
 
   let ry = 0, vel = 0, dragging = false, lastX = 0, visible = true;
@@ -360,7 +368,7 @@ function initAurora(id, interactive) {
   addEventListener('resize', resize);
   document.addEventListener('themechange', readColors);
   new IntersectionObserver(([en]) => (visible = en.isIntersecting)).observe(cv);
-  if (interactive) addEventListener('pointermove', (e) => { tmx = e.clientX / innerWidth; tmy = e.clientY / innerHeight; });
+  if (interactive && !isMobile) addEventListener('pointermove', (e) => { tmx = e.clientX / innerWidth; tmy = e.clientY / innerHeight; });
   const blobs = [
     { x: .75, y: .25, r: .38, sx: .00021, sy: .00017, p: 0 },
     { x: .55, y: .75, r: .32, sx: .00017, sy: .00023, p: 2 },
@@ -387,7 +395,7 @@ function initAurora(id, interactive) {
       }
       ctx.globalCompositeOperation = 'source-over';
     }
-    if (!reduceMotion) requestAnimationFrame(draw);
+    if (!reduceMotion && !isMobile) requestAnimationFrame(draw);
   };
   requestAnimationFrame(draw);
 }
@@ -753,7 +761,7 @@ function initMisc() {
 }
 
 function initLenis() {
-  if (reduceMotion || typeof window.Lenis !== 'function') return;
+  if (reduceMotion || isMobile || typeof window.Lenis !== 'function') return;
   lenis = new window.Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 1 });
   const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
