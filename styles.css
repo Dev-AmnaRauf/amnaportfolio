@@ -726,3 +726,53 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .chip-float { background: var(--card); }
   .carousel__floor { filter: none; }
 }
+
+/* ===== Hero devices: browser + phone ===== */
+.devices { position: absolute; inset: 0; --mx: 0; --my: 0; --sp: 0; pointer-events: none; }
+.dev { position: absolute; will-change: transform; }
+.dev--browser { left: 0; top: 70px; width: 84%; z-index: 1;
+  transform: perspective(1400px) translate3d(0, calc(var(--sp) * -50px), 0) rotateY(calc(14deg + var(--mx) * 10deg)) rotateX(calc(6deg - var(--my) * 8deg)) rotateZ(-2deg);
+  animation: devInB 1.4s var(--ease, cubic-bezier(.2,.8,.2,1)) 1.5s both; }
+.dev--phone { right: 2%; top: 175px; width: 36%; z-index: 2;
+  transform: perspective(1200px) translate3d(calc(var(--sp) * 40px), calc(var(--sp) * 40px), 0) rotateY(calc(-16deg + var(--mx) * 14deg)) rotateX(calc(4deg - var(--my) * 10deg)) rotateZ(-5deg);
+  animation: devInP 1.4s var(--ease, cubic-bezier(.2,.8,.2,1)) 1.75s both; }
+.dev__float { animation: devFloat 6s ease-in-out infinite; }
+.dev--phone .dev__float { animation-duration: 5s; animation-delay: -2.5s; }
+@keyframes devFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes devInB { from { opacity: 0; translate: -40px 60px; scale: .9; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes devInP { from { opacity: 0; translate: 60px 90px; scale: .85; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
+.dev-browser { border-radius: 14px; overflow: hidden; background: #15151b; border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 40px 80px -20px rgba(0,0,0,.65), 0 0 0 1px rgba(0,0,0,.4); }
+.dev-browser__bar { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: #1d1d25; border-bottom: 1px solid rgba(255,255,255,.08); }
+.dev-browser__bar i { width: 9px; height: 9px; border-radius: 50%; background: #3a3a46; }
+.dev-browser__bar i:nth-child(1) { background: #ff5f57; } .dev-browser__bar i:nth-child(2) { background: #febc2e; } .dev-browser__bar i:nth-child(3) { background: #28c840; }
+.dev-browser__bar span { flex: 1; margin: 0 8px 0 10px; height: 18px; border-radius: 6px; background: #121218; color: #8a8a99; font: 500 10px/18px var(--mono, monospace); text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dev-browser .dev-screen { aspect-ratio: 1024 / 500; }
+
+.dev-phone { position: relative; padding: 6px; border-radius: 34px; background: linear-gradient(145deg, #3a3a44, #0b0b0f); box-shadow: 0 50px 90px -20px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.14); }
+.dev-phone::after { content: ''; position: absolute; top: 14px; left: 50%; width: 34%; height: 14px; margin-left: -17%; border-radius: 10px; background: #050506; z-index: 3; }
+.dev-phone .dev-screen { aspect-ratio: 9 / 19.5; border-radius: 28px; }
+
+.dev-screen { position: relative; overflow: hidden; background: #0c0c10; }
+.dev-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transform: scale(1.04); transition: opacity .9s ease, transform 3.5s ease; }
+.dev-screen img.on { opacity: 1; transform: scale(1); }
+.dev-screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.14) 0%, transparent 32%); pointer-events: none; z-index: 2; }
+
+@media (max-width: 1100px) {
+  .dev--browser { top: 50px; }
+  .dev--phone { top: 140px; width: 34%; }
+}
+@media (max-width: 760px) {
+  .hero__visual { height: 420px; }
+  .dev--browser { top: 56px; width: 88%; }
+  .dev--phone { top: 120px; right: 0; width: 38%; }
+  .dev-phone { border-radius: 24px; padding: 4px; }
+  .dev-phone .dev-screen { border-radius: 20px; }
+  .dev-phone::after { top: 9px; height: 9px; }
+  .dev-browser__bar { height: 22px; padding: 0 8px; gap: 4px; }
+  .dev-browser__bar i { width: 6px; height: 6px; }
+  .dev-browser__bar span { height: 13px; font-size: 7px; line-height: 13px; }
+}
+html.preview .dev--browser, html.preview .dev--phone { animation-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .dev, .dev__float { animation: none !important; } }

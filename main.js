@@ -154,12 +154,6 @@ const LOGOS_2 = [
   ['VS Code', 'vscode.svg'], ['Figma', 'figma.svg'], ['Postman', 'postman.svg'], ['Jest', 'jest.svg'], ['Android', 'android.svg'], ['iOS', 'apple.svg', null, true],
 ];
 
-/* Hero carousel screens */
-const CAROUSEL = [
-  ['minimart-2.jpg', '#8ee04a', 'Mini Mart'], ['food-3.jpg', '#ff7a1a', 'DFood'], ['ring-2.jpg', '#ff5b4f', 'Ring Target'],
-  ['minimart-4.jpg', '#8ee04a', 'Mini Mart'], ['food-5.jpg', '#ff7a1a', 'DFood'], ['ring-4.jpg', '#4fd8ff', 'Ring Target'],
-  ['minimart-6.jpg', '#8ee04a', 'Mini Mart'], ['food-8.jpg', '#ff7a1a', 'DFood'],
-];
 
 /* ---------- helpers ---------- */
 const $ = (s, c = document) => c.querySelector(s);
@@ -308,49 +302,42 @@ function renderLogos() {
   fill($('#logoRow2'), LOGOS_2);
 }
 
-/* ---------- hero 3D carousel ---------- */
-function initCarousel() {
-  const ring = $('#carouselRing');
-  const box = $('#carousel');
-  const n = CAROUSEL.length;
-  const w = 150, gap = 34;
-  const R = Math.round((w + gap) / (2 * Math.tan(Math.PI / n)));
-  ring.innerHTML = CAROUSEL.map(([img, c, name], i) => `
-    <div class="c-item" style="transform:rotateY(${(360 / n) * i}deg) translateZ(${R}px);--pc:${c}">
-      <div class="c-face c-front"><img src="${IMG + img}" alt="" draggable="false"></div>
-      <div class="c-face c-back"><span>${esc(name)}</span></div>
-    </div>`).join('');
-  if (isMobile) {
-    // Mobile: simple 2D loop (stable, no 3D layering bugs, light on GPU)
-    box.classList.add('is-flat');
-    const items = CAROUSEL.map(([img]) => `<div class="c-flat-item"><img src="${IMG + img}" alt="" draggable="false" decoding="async"></div>`).join('');
-    ring.innerHTML = `<div class="c-flat-track">${items}${items}</div>`;
-    return;
+/* ---------- hero devices (browser + phone) ---------- */
+function initDevices() {
+  const root = $('#devices');
+  if (!root) return;
+  const screens = $$('.dev-screen', root);
+  screens.forEach((s) => {
+    s.innerHTML = s.dataset.slides.split(',').map((img, i) =>
+      `<img src="${IMG + img}" alt="" draggable="false" decoding="async" class="${i === 0 ? 'on' : ''}">`).join('');
+  });
+  // cycle screenshots (phone offset so they don't change together)
+  if (!reduceMotion) {
+    screens.forEach((s, si) => {
+      const imgs = $$('img', s);
+      let k = 0;
+      setTimeout(() => setInterval(() => {
+        if (document.hidden) return;
+        imgs[k].classList.remove('on');
+        k = (k + 1) % imgs.length;
+        imgs[k].classList.add('on');
+      }, 3200), si * 1600);
+    });
   }
-  const fronts = $('.c-front', ring);
-  const baseTilt = () => (innerWidth <= 760 ? 'scale(.72) ' : '');
-
-  let ry = 0, vel = 0, dragging = false, lastX = 0, visible = true;
-  const base = reduceMotion ? 0 : 0.16;
-  box.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; vel = 0; box.setPointerCapture(e.pointerId); });
-  box.addEventListener('pointermove', (e) => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; vel = dx * 0.35; ry += vel; });
-  const end = () => { dragging = false; };
-  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-  new IntersectionObserver(([en]) => (visible = en.isIntersecting)).observe(box);
-
-  const tick = () => {
-    if (visible) {
-      if (!dragging) { vel *= 0.95; ry += base + vel; }
-      ring.style.transform = `${baseTilt()}rotateX(-6deg) rotateY(${ry}deg)`;
-      fronts.forEach((f, i) => {
-        const ang = ((360 / n) * i + ry) * Math.PI / 180;
-        const k = (Math.cos(ang) + 1) / 2; // 1 = facing front
-        f.style.filter = `brightness(${0.35 + k * 0.65})`;
-      });
-    }
-    requestAnimationFrame(tick);
-  };
-  tick();
+  // mouse tilt (desktop only)
+  if (finePointer && !reduceMotion) {
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const step = () => {
+      cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+      root.style.setProperty('--mx', cx.toFixed(3));
+      root.style.setProperty('--my', cy.toFixed(3));
+      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(step) : 0;
+    };
+    addEventListener('pointermove', (e) => {
+      tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5;
+      if (!raf) raf = requestAnimationFrame(step);
+    });
+  }
 }
 
 /* ---------- aurora canvas ---------- */
@@ -650,6 +637,7 @@ function initScrollFX() {
       heroCopy.style.opacity = 1 - p * 0.9;
       heroVis.style.transform = `translate3d(0,${p * 60}px,0) scale(${1 - p * 0.12})`;
       heroVis.style.opacity = 1 - p * 0.8;
+      heroVis.style.setProperty('--sp', p.toFixed(3));
     }
 
     // statement word light-up
@@ -799,7 +787,7 @@ function boot() {
   splitText();
   renderProjects();
   renderLogos();
-  initCarousel();
+  initDevices();
   initAurora('aurora', true);
   initAurora('aurora2', false);
   initFilters();
