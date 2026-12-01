@@ -19,7 +19,7 @@ const ICO = 'assets/icons/';
 const PROJECTS = [
   {
     id: 'minimart', type: 'game', title: 'Mini Mart', kind: '3D Idle Arcade Game', year: '2026', platforms: 'Android · iOS',
-    color: '#8ee04a', icon: IMG + 'minimart-icon.png', repo: 'https://github.com/Dev-AmnaRauf/MiniMart-Game-',
+    color: '#8ee04a', icon: IMG + 'minimart-icon.png',
     tagline: 'A full 3D store tycoon — rendered natively on the phone.',
     desc: 'Walk your character around with a joystick, harvest produce, stock shelves, take cash at the counter and unlock new stations one by one. When a store is finished, a delivery van drives you to the next, fancier one — and the stores never run out.',
     metrics: [['3D', 'three.js via expo-gl'], ['11+', 'stations in the production chain'], ['∞', 'endless stores to build']],
@@ -91,7 +91,7 @@ const PROJECTS = [
   },
   {
     id: 'blade', type: 'game', title: 'BladeLoop', kind: 'Arcade Side-Scroller', year: '2026', platforms: 'Android · iOS',
-    color: '#8b7bff', icon: IMG + 'blade-icon.png', repo: 'https://github.com/Dev-AmnaRauf/BladeLoop-Game',
+    color: '#8b7bff', icon: IMG + 'blade-icon.png',
     tagline: 'Tap. Dodge. Survive the blades.',
     desc: 'A corridor of spinning blades scrolls in from the right while gravity pulls your ball to the floor. Tap to throw it up, drag to nudge it forward or back. Twenty hand-authored levels lead into an endless road, wrapped in a coin economy and a global leaderboard.',
     metrics: [['20', 'hand-authored levels'], ['∞', 'endless mode after'], ['2', 'ad networks mediated']],
@@ -150,7 +150,7 @@ const LOGOS_1 = [
   ['Firebase', 'firebase.svg'], ['Expo', null, '⌃'], ['Node.js', 'nodejs.svg'], ['three.js', 'threejs.svg', null, true], ['REST APIs', null, '{ }'],
 ];
 const LOGOS_2 = [
-  ['Android Studio', 'androidstudio.svg'], ['Xcode', 'xcode.svg'], ['Git', 'git.svg'], ['GitHub', 'github.svg', null, true],
+  ['Android Studio', 'androidstudio.svg'], ['Xcode', 'xcode.svg'], ['Git', 'git.svg'],
   ['VS Code', 'vscode.svg'], ['Figma', 'figma.svg'], ['Postman', 'postman.svg'], ['Jest', 'jest.svg'], ['Android', 'android.svg'], ['iOS', 'apple.svg', null, true],
 ];
 
