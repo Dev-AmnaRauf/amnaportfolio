@@ -3,7 +3,7 @@
    ========================================================= */
 const PROFILE = {
   name: 'Amna',
-  email: 'amnarauf929@gmail.com',
+  email: 'amnarauf442@gmail.com',
   github: 'https://github.com/Dev-AmnaRauf',
   linkedin: 'https://www.linkedin.com/in/amnarauf929',
   location: 'Pakistan · Remote',
