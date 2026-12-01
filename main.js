@@ -302,7 +302,7 @@ function renderLogos() {
   fill($('#logoRow2'), LOGOS_2);
 }
 
-/* ---------- hero devices (browser + phone) ---------- */
+/* ---------- hero: two spinnable phones ---------- */
 function initDevices() {
   const root = $('#devices');
   if (!root) return;
@@ -311,7 +311,6 @@ function initDevices() {
     s.innerHTML = s.dataset.slides.split(',').map((img, i) =>
       `<img src="${IMG + img}" alt="" draggable="false" decoding="async" class="${i === 0 ? 'on' : ''}">`).join('');
   });
-  // cycle screenshots (phone offset so they don't change together)
   if (!reduceMotion) {
     screens.forEach((s, si) => {
       const imgs = $$('img', s);
@@ -321,23 +320,38 @@ function initDevices() {
         imgs[k].classList.remove('on');
         k = (k + 1) % imgs.length;
         imgs[k].classList.add('on');
-      }, 3200), si * 1600);
+      }, 3000), si * 1500);
     });
   }
-  // mouse tilt (desktop only)
-  if (finePointer && !reduceMotion) {
-    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-    const step = () => {
-      cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
-      root.style.setProperty('--mx', cx.toFixed(3));
-      root.style.setProperty('--my', cy.toFixed(3));
-      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(step) : 0;
-    };
-    addEventListener('pointermove', (e) => {
-      tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5;
-      if (!raf) raf = requestAnimationFrame(step);
-    });
-  }
+
+  const bodies = $$('[data-ph]', root);
+  let ry = -20, rx = 0, vel = 0, dragging = false, lastX = 0, lastY = 0, visible = true;
+  const base = reduceMotion ? 0 : 0.22;
+  root.addEventListener('pointerdown', (e) => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY; vel = 0;
+    root.setPointerCapture(e.pointerId); root.classList.add('is-drag');
+  });
+  root.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    vel = dx * 0.5; ry += vel;
+    rx = clamp(rx - dy * 0.25, -22, 22);
+  });
+  const end = () => { dragging = false; root.classList.remove('is-drag'); };
+  root.addEventListener('pointerup', end);
+  root.addEventListener('pointercancel', end);
+  new IntersectionObserver(([en]) => (visible = en.isIntersecting)).observe(root);
+
+  const tick = () => {
+    if (visible) {
+      if (!dragging) { vel *= 0.94; ry += base + vel; rx *= 0.95; }
+      bodies[0].style.transform = `rotateX(${(rx + 4).toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      if (bodies[1]) bodies[1].style.transform = `rotateX(${(rx - 3).toFixed(2)}deg) rotateY(${(ry + 28).toFixed(2)}deg)`;
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
 }
 
 /* ---------- aurora canvas ---------- */
